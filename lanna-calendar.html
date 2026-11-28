@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ปฏิทินจันทรคติล้านนา - Lanna Calendar App</title>
+<meta name="description" content="ปฏิทินจันทรคติล้านนา ดูวันขึ้น-แรม ค่ำ เดือนล้านนา วันพระ วันไท และประเพณีสิบสองเป็ง">
+<meta name="theme-color" content="#2C221E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script>try{var p=JSON.parse(localStorage.getItem("lanna-prefs-v1")||"{}"),d=p.theme==="dark"||((!p.theme||p.theme==="auto")&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";document.documentElement.dataset.font=p.font||"classic"}catch(e){}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%232C221E'/%3E%3Cpath d='M58 20a30 30 0 1 0 0 60a24 24 0 1 1 0-60z' fill='%23D4AF37'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Charm:wght@400;700&family=Noto+Serif+Thai:wght@400;600;700&family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --teak:#2C221E; --gold:#D4AF37; --gold-l:#F3E5AB; --cream:#FDFBF7; --sand:#F9F4EB; --text:#332211;
+    --amber:#B45309; --line:rgba(212,175,55,.4);
+    --fbody:'Sarabun',system-ui,sans-serif; --ftitle:'Charm','Sarabun',serif;
+  }
+  *{box-sizing:border-box;margin:0}
+  html,body{height:100%}
+  body{
+    font-family:var(--fbody); color:var(--text);
+    background-color:var(--cream);
+    background-image:radial-gradient(#D4AF37 .5px,transparent .5px),radial-gradient(#D4AF37 .5px,#FDFBF7 .5px);
+    background-size:20px 20px; background-position:0 0,10px 10px;
+    display:flex; align-items:center; justify-content:center; padding:10px;
+    padding-top:max(10px,env(safe-area-inset-top)); padding-bottom:max(10px,env(safe-area-inset-bottom));
+  }
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .hidden{display:none!important}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .lanna{font-family:var(--ftitle)}
+  html[data-font=clean]{--ftitle:'Sarabun',system-ui,sans-serif}
+  html[data-font=clean] .lanna{font-weight:700}
+  html[data-font=serif]{--fbody:'Noto Serif Thai','Sarabun',serif;--ftitle:'Noto Serif Thai','Sarabun',serif}
+  html[data-font=serif] .lanna{font-weight:700}
+
+  .app{width:100%;max-width:28rem;height:min(100%,820px);background:#fff;border:2px solid var(--gold);border-radius:24px;
+       box-shadow:0 25px 50px -12px rgba(0,0,0,.35);overflow:hidden;display:flex;flex-direction:column}
+  header{background:var(--teak);color:var(--gold);padding:14px 16px;position:relative;flex-shrink:0}
+  header .corner{position:absolute;width:18px;height:18px;border:2px solid var(--gold);opacity:.55}
+  .c1{top:8px;left:8px;border-right:0;border-bottom:0;border-top-left-radius:8px}
+  .c2{top:8px;right:8px;border-left:0;border-bottom:0;border-top-right-radius:8px}
+  .c3{bottom:8px;left:8px;border-right:0;border-top:0;border-bottom-left-radius:8px}
+  .c4{bottom:8px;right:8px;border-left:0;border-top:0;border-bottom-right-radius:8px}
+  .head-row{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 6px;text-align:center}
+  .head-btn{display:flex;align-items:center;gap:4px;font-size:12px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.06);color:rgba(212,175,55,.85);min-width:74px;justify-content:center}
+  .head-btn:hover{color:var(--gold);background:rgba(255,255,255,.12)}
+  h1{font-size:28px;line-height:1.1;letter-spacing:.05em;text-shadow:0 2px 4px rgba(0,0,0,.4)}
+  .sub{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#E0D0C0}
+  svg.i{width:16px;height:16px;flex-shrink:0}
+
+  .body{flex:1;overflow-y:auto;padding:18px;scrollbar-width:none}
+  .body::-webkit-scrollbar{display:none}
+  .stack>*+*{margin-top:14px}
+  .center{text-align:center}
+
+  .daynav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .sq{padding:8px;border-radius:12px;background:var(--sand);border:1px solid var(--line);color:var(--teak);display:flex;transition:transform .1s}
+  .sq:hover{background:rgba(212,175,55,.2)} .sq:active{transform:scale(.94)}
+  .badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 12px;border-radius:999px;margin-bottom:4px}
+  .badge.today{background:var(--gold);color:var(--teak)}
+  .badge.other{background:var(--sand);color:var(--teak);border:1px solid var(--line);font-weight:600}
+  #gdate{font-size:20px;font-weight:700;color:var(--teak);line-height:1.25}
+
+  .lcard{background:var(--sand);padding:16px;border-radius:16px;border-left:4px solid var(--gold);box-shadow:inset 0 2px 4px rgba(0,0,0,.05)}
+  .lrow{display:flex;justify-content:space-between;font-size:11px;font-weight:600;color:#6b7280;letter-spacing:.05em}
+  .lrow b{color:#92400e}
+  #ldate{font-size:28px;font-weight:700;color:var(--teak);margin:4px 0;line-height:1.2}
+  .moon{display:flex;align-items:center;justify-content:center;gap:16px;border-top:1px solid rgba(212,175,55,.25);margin-top:12px;padding-top:12px}
+  #moon svg{display:block;transition:filter .5s}
+  #moon.full svg{filter:drop-shadow(0 0 8px rgba(212,175,55,.9))}
+  .moon .t{text-align:left}
+  #mtext{font-weight:700;font-size:15px;color:var(--teak)}
+  #atext{font-size:12px;color:#4b5563}
+
+  .banner{background:linear-gradient(90deg,#fff7d6,#fdf1c0);border:1px solid var(--gold);border-radius:14px;padding:10px 12px;text-align:left;font-size:13px;font-weight:600;color:var(--teak);display:flex;gap:8px;align-items:flex-start}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left}
+  .info{padding:12px;border-radius:12px}
+  .info small{display:block;font-size:11px;font-weight:600}
+  .info strong{display:block;font-size:14px;color:var(--teak);margin-top:2px}
+  .i1{background:rgba(255,251,235,.8);border:1px solid rgba(253,230,138,.9)} .i1 small{color:#92400e}
+  .i2{background:#fafaf9;border:1px solid #e7e5e4} .i2 small{color:#57534e}
+
+  .note{background:#fff;padding:14px;border-radius:16px;border:1px solid #e5e7eb;text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+  .note-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .note-h span{font-size:12px;font-weight:700;color:var(--teak);display:flex;align-items:center;gap:4px}
+  .save{font-size:12px;background:var(--teak);color:var(--gold);padding:4px 12px;border-radius:8px;font-weight:600}
+  .save:hover{background:#44342d}
+  textarea.n{width:100%;font:inherit;font-size:13px;background:rgba(253,251,247,.7);border:1px solid #e5e7eb;border-radius:12px;padding:10px;resize:none}
+
+  .mhead{display:flex;align-items:center;justify-content:space-between;background:var(--sand);padding:8px 10px;border-radius:12px;border:1px solid rgba(212,175,55,.3)}
+  .mhead button{padding:4px 10px;border-radius:8px;font-weight:700;color:var(--teak)} .mhead button:hover{background:rgba(212,175,55,.2)}
+  #mtitle{font-weight:700;color:var(--teak);font-size:16px}
+  #mlunar{font-size:12px;color:#78716c;text-align:center;margin-top:-4px}
+  .dow{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:12px;font-weight:700;color:#6b7280;padding:2px 0}
+  .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
+  .cell{padding:5px 2px;border-radius:12px;border:1px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-height:54px;background:rgba(253,251,247,.5);transition:transform .1s}
+  .cell:hover{background:rgba(212,175,55,.2)} .cell:active{transform:scale(.95)}
+  .cell.major{background:rgba(254,243,199,.8);border-color:#fcd34d}
+  .cell.today{background:rgba(212,175,55,.3);border-color:var(--gold);font-weight:700}
+  .cell.sel{background:var(--teak);color:var(--gold);border-color:var(--gold);box-shadow:0 4px 6px rgba(0,0,0,.2)}
+  .cell .d{font-size:12px;font-weight:700} .cell .l{font-size:9px;line-height:1.15;opacity:.8}
+  .dots{display:flex;gap:2px;height:6px;margin-top:2px}
+  .dot{width:6px;height:6px;border-radius:50%}
+  .legend{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;font-size:11px;color:#6b7280;padding-top:8px;border-top:1px solid #f3f4f6}
+  .legend span{display:flex;align-items:center;gap:4px}
+  .legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+
+  h2.sec{font-size:16px;font-weight:700;color:var(--teak);border-bottom:1px solid rgba(212,175,55,.3);padding-bottom:8px}
+  .trad{background:var(--sand);padding:14px;border-radius:12px;border-left:4px solid var(--gold);box-shadow:0 1px 2px rgba(0,0,0,.05);text-align:left}
+  .trad.now{background:#fff7d6;border-left-color:var(--amber)}
+  .trad .m{font-size:11px;font-weight:700;color:#92400e}
+  .trad .t{font-weight:700;font-size:14px;color:var(--teak);margin-top:2px}
+  .trad p{font-size:12px;color:#4b5563;margin-top:4px}
+  .foot{font-size:11px;color:#9ca3af;text-align:center;line-height:1.5}
+
+  nav{background:var(--teak);display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);flex-shrink:0}
+  nav button{padding:10px 0;display:flex;flex-direction:column;align-items:center;gap:4px;color:#9ca3af;font-size:10px;font-weight:600;transition:color .15s}
+  nav button:hover{color:var(--gold)}
+  nav button[aria-selected="true"]{color:var(--gold);background:rgba(255,255,255,.06)}
+  nav svg{width:20px;height:20px}
+
+  #toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:var(--teak);color:var(--gold);padding:10px 22px;border-radius:999px;
+         border:1px solid var(--gold);box-shadow:0 10px 25px rgba(0,0,0,.3);font-size:14px;font-weight:600;z-index:50;opacity:0;pointer-events:none;transition:opacity .3s}
+  #toast.show{opacity:1}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:40}
+  .sheet{max-height:92vh;overflow-y:auto;background:#fff;border-radius:16px;max-width:28rem;width:100%;padding:22px;border:2px solid var(--gold);box-shadow:0 25px 50px rgba(0,0,0,.4)}
+  .sheet h3{font-size:18px;color:var(--teak)}
+  .sheet label{display:block;font-size:12px;font-weight:700;color:#374151;margin:14px 0 4px}
+  .wide{width:100%;background:var(--teak);color:var(--gold);font-weight:600;font-size:14px;padding:10px 16px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:8px}
+  .wide:hover{background:#44342d}
+  #embed{width:100%;font:12px ui-monospace,Menlo,monospace;background:#f9fafb;border:1px solid #d1d5db;border-radius:12px;padding:10px;color:#374151;resize:none}
+  .sheet .row{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+  .sheet .row button{padding:8px 16px;border-radius:12px;font-size:14px}
+  .ghost{color:#4b5563}.ghost:hover{background:#f3f4f6}
+  .gold{background:var(--gold);color:var(--teak);font-weight:700}.gold:hover{background:#c49f2c}
+  .hint{font-size:11px;color:#78716c;margin-top:12px;line-height:1.5}
+
+  .seg{display:flex;gap:6px}
+  .seg button{flex:1;padding:8px 4px;border:1px solid var(--line);border-radius:10px;font-size:13px}
+  .seg button[aria-pressed="true"]{background:var(--teak);color:var(--gold);border-color:var(--gold);font-weight:700}
+  .sheet .wide + .wide{margin-top:8px}
+
+  /* ธีมมืด */
+  html[data-theme=dark]{color-scheme:dark;--cream:#16110f;--sand:#2b221d;--text:#f1e6d6;--line:rgba(212,175,55,.35)}
+  html[data-theme=dark] body{background-color:#16110f;background-image:radial-gradient(rgba(212,175,55,.22) .5px,transparent .5px)}
+  html[data-theme=dark] .app,html[data-theme=dark] .sheet{background:#211a17}
+  html[data-theme=dark] #gdate,html[data-theme=dark] #ldate,html[data-theme=dark] #mtext,html[data-theme=dark] .info strong,
+  html[data-theme=dark] .note-h span,html[data-theme=dark] .sq,html[data-theme=dark] .mhead button,html[data-theme=dark] #mtitle,
+  html[data-theme=dark] h2.sec,html[data-theme=dark] .trad .t,html[data-theme=dark] .sheet h3,html[data-theme=dark] .badge.other{color:var(--gold-l)}
+  html[data-theme=dark] .lrow{color:#b8a98f} html[data-theme=dark] .lrow b{color:var(--gold)}
+  html[data-theme=dark] #atext,html[data-theme=dark] .trad p,html[data-theme=dark] .ghost{color:#cbbba2}
+  html[data-theme=dark] .i1{background:rgba(212,175,55,.12);border-color:rgba(212,175,55,.3)} html[data-theme=dark] .i1 small{color:#fcd34d}
+  html[data-theme=dark] .i2{background:#2b221d;border-color:#3d322b} html[data-theme=dark] .i2 small{color:#d6cbbd}
+  html[data-theme=dark] .banner{background:rgba(212,175,55,.16);color:var(--gold-l)}
+  html[data-theme=dark] .note{background:#2b221d;border-color:#3d322b}
+  html[data-theme=dark] textarea.n,html[data-theme=dark] #embed{background:#1c1512;border-color:#3d322b;color:var(--text)}
+  html[data-theme=dark] .cell{background:rgba(255,255,255,.04)}
+  html[data-theme=dark] .cell.major{background:rgba(212,175,55,.18);border-color:rgba(212,175,55,.5)}
+  html[data-theme=dark] .cell.today{background:rgba(212,175,55,.3)}
+  html[data-theme=dark] .cell.sel{background:var(--gold);color:#2C221E}
+  html[data-theme=dark] .dow,html[data-theme=dark] .legend,html[data-theme=dark] #mlunar,html[data-theme=dark] .hint{color:#a8977d}
+  html[data-theme=dark] .legend{border-color:#3d322b}
+  html[data-theme=dark] .trad{background:#2b221d} html[data-theme=dark] .trad.now{background:rgba(212,175,55,.18)}
+  html[data-theme=dark] .trad .m{color:#fcd34d} html[data-theme=dark] .foot{color:#8f7f69}
+  html[data-theme=dark] .sheet label{color:#e0d3bf} html[data-theme=dark] .ghost:hover{background:#2b221d}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+  @media (max-width:380px){h1{font-size:24px}.head-btn{min-width:0}#ldate{font-size:24px}}
+</style>
+</head>
+<body>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<main class="app">
+  <header>
+    <span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span>
+    <div class="head-row">
+      <button class="head-btn" onclick="openDatePicker()" aria-label="เลือกวันที่">
+        <svg class="i" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        <span>เลือกวัน</span>
+      </button>
+      <div>
+        <h1 class="lanna">ล้านนาปฏิทิน</h1>
+        <p class="sub">Lanna Calendar App</p>
+      </div>
+      <button class="head-btn" onclick="toggleModal()" aria-label="แชร์">
+        <svg class="i" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+        <span>แชร์</span>
+      </button>
+    </div>
+    <input type="date" id="picker" class="sr-only" tabindex="-1" aria-hidden="true" onchange="onPick(event)">
+  </header>
+
+  <div class="body" id="body">
+    <!-- รายวัน -->
+    <section id="view-daily" class="stack center">
+      <div class="daynav">
+        <button class="sq" onclick="shift(-1)" aria-label="วันก่อนหน้า"><svg class="i" style="width:20px;height:20px" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd"/></svg></button>
+        <div>
+          <span id="badge" class="badge today">วันนี้</span>
+          <h2 id="gdate">กำลังโหลด...</h2>
+        </div>
+        <button class="sq" onclick="shift(1)" aria-label="วันถัดไป"><svg class="i" style="width:20px;height:20px" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg></button>
+      </div>
+
+      <div class="lcard">
+        <div class="lrow"><span>จันทรคติล้านนา</span><b id="cs">จ.ศ.</b></div>
+        <div id="ldate" class="lanna"></div>
+        <div class="moon">
+          <div id="moon"></div>
+          <div class="t"><div id="mtext"></div><div id="atext"></div></div>
+        </div>
+      </div>
+
+      <div id="festival" class="banner hidden"><span aria-hidden="true">🏮</span><span id="festtext"></span></div>
+
+      <div class="grid2">
+        <div class="info i1"><small>ปีนักษัตรล้านนา</small><strong id="animal"></strong></div>
+        <div class="info i2"><small>วันไท (ชื่อวัน ๖๐)</small><strong id="taiday"></strong></div>
+      </div>
+
+      <div class="note">
+        <div class="note-h">
+          <span><svg class="i" style="color:var(--gold)" viewBox="0 0 20 20" fill="currentColor"><path d="M17.414 2.586a2 2 0 00-2.828 0L7 10.172V13h2.828l7.586-7.586a2 2 0 000-2.828z"/><path fill-rule="evenodd" d="M2 6a2 2 0 012-2h4a1 1 0 010 2H4v10h10v-4a1 1 0 112 0v4a2 2 0 01-2 2H4a2 2 0 01-2-2V6z" clip-rule="evenodd"/></svg>บันทึกวันสำคัญ / กิจกรรมของวันนี้</span>
+          <button class="save" onclick="saveNote()">บันทึก</button>
+        </div>
+        <textarea id="note" class="n" rows="2" placeholder="พิมพ์นัดหมาย งานบุญ หรือวันสำคัญของวันนี้..." aria-label="บันทึกประจำวัน"></textarea>
+      </div>
+    </section>
+
+    <!-- รายเดือน -->
+    <section id="view-monthly" class="stack hidden">
+      <div class="mhead">
+        <button onclick="shiftMonth(-1)" aria-label="เดือนก่อนหน้า">&larr;</button>
+        <h3 id="mtitle"></h3>
+        <button onclick="shiftMonth(1)" aria-label="เดือนถัดไป">&rarr;</button>
+      </div>
+      <div id="mlunar"></div>
+      <div class="dow"><div style="color:#ef4444">อา</div><div>จ</div><div>อ</div><div>พ</div><div>พฤ</div><div>ศ</div><div style="color:#d97706">ส</div></div>
+      <div id="cal" class="cal"></div>
+      <div class="legend">
+        <span><i style="background:var(--gold)"></i>วันพระใหญ่</span>
+        <span><i style="background:#fbbf24"></i>วันพระ ๘ ค่ำ</span>
+        <span><i style="background:#3b82f6"></i>มีบันทึก</span>
+      </div>
+    </section>
+
+    <!-- ประเพณี -->
+    <section id="view-traditions" class="stack hidden">
+      <h2 class="sec">ประเพณีสิบสองเป็งล้านนา</h2>
+      <div id="tlist" class="stack"></div>
+      <p class="foot">คำนวณจากดิถีจันทร์จริงโดยประมาณ อาจคลาดเคลื่อน ±๑ วัน และเลขเดือนอาจเหลื่อมในปีอธิกมาส<br>ควรตรวจสอบกับปฏิทินล้านนาทางการสำหรับพิธีสำคัญ</p>
+    </section>
+  </div>
+
+  <nav role="tablist" aria-label="เมนูหลัก">
+    <button role="tab" id="nav-daily" aria-selected="true" onclick="switchTab('daily')">
+      <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/></svg>รายวัน
+    </button>
+    <button role="tab" id="nav-monthly" aria-selected="false" onclick="switchTab('monthly')">
+      <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/></svg>ปฏิทินเดือน
+    </button>
+    <button role="tab" id="nav-traditions" aria-selected="false" onclick="switchTab('traditions')">
+      <svg viewBox="0 0 20 20" fill="currentColor"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>ประเพณี
+    </button>
+    <button onclick="goToday()">
+      <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd"/></svg>กลับวันนี้
+    </button>
+    <button onclick="toggleSettings()" aria-label="ตั้งค่า">
+      <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.53 1.53 0 01-2.29.95c-1.37-.84-2.94.73-2.1 2.1.54.89.07 2.04-.95 2.29-1.56.38-1.56 2.6 0 2.98a1.53 1.53 0 01.95 2.29c-.84 1.37.73 2.94 2.1 2.1a1.53 1.53 0 012.29.95c.38 1.56 2.6 1.56 2.98 0a1.53 1.53 0 012.29-.95c1.37.84 2.94-.73 2.1-2.1a1.53 1.53 0 01.95-2.29c1.56-.38 1.56-2.6 0-2.98a1.53 1.53 0 01-.95-2.29c.84-1.37-.73-2.94-2.1-2.1a1.53 1.53 0 01-2.29-.95zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"/></svg>ตั้งค่า
+    </button>
+  </nav>
+</main>
+
+<!-- แชร์ / ฝังเว็บ -->
+<div id="modal" class="modal hidden" onclick="if(event.target===this)toggleModal()">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mt">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3 id="mt">แชร์แอป / ฝังลงเว็บไซต์</h3>
+      <button onclick="toggleModal()" aria-label="ปิด" style="font-size:24px;color:#9ca3af;line-height:1">&times;</button>
+    </div>
+    <label>1. แชร์ลิงก์วันที่กำลังดูอยู่</label>
+    <button class="wide" onclick="shareLink()">
+      <svg class="i" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+      คัดลอกลิงก์วันนี้
+    </button>
+    <label for="embed">2. โค้ด HTML สำหรับฝังในบล็อก</label>
+    <textarea id="embed" readonly rows="3"></textarea>
+    <div class="row"><button class="ghost" onclick="toggleModal()">ปิด</button><button class="gold" onclick="copyEmbed()">คัดลอกโค้ด</button></div>
+    <p id="filehint" class="hint hidden">ตอนนี้เปิดจากไฟล์ในเครื่อง ลิงก์และโค้ดฝังจะใช้งานได้เมื่อนำไฟล์นี้ไปไว้บนเว็บไซต์ (เช่น Netlify หรือ GitHub Pages) เท่านั้น</p>
+  </div>
+</div>
+
+<!-- ตั้งค่า -->
+<div id="settings" class="modal hidden" onclick="if(event.target===this)toggleSettings()">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="st">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3 id="st">ตั้งค่า</h3>
+      <button onclick="toggleSettings()" aria-label="ปิด" style="font-size:24px;color:#9ca3af;line-height:1">&times;</button>
+    </div>
+    <label>ธีม</label>
+    <div class="seg">
+      <button data-theme-opt="auto" onclick="setTheme('auto')">ตามเครื่อง</button>
+      <button data-theme-opt="light" onclick="setTheme('light')">สว่าง</button>
+      <button data-theme-opt="dark" onclick="setTheme('dark')">มืด</button>
+    </div>
+    <label>ฟอนต์</label>
+    <div class="seg">
+      <button data-font-opt="classic" onclick="setFont('classic')">ล้านนา</button>
+      <button data-font-opt="clean" onclick="setFont('clean')">เรียบ</button>
+      <button data-font-opt="serif" onclick="setFont('serif')">มีหัว</button>
+    </div>
+    <label>เตือนวันพระ / วันประเพณี</label>
+    <button class="wide" id="notifybtn" onclick="toggleNotify()">เปิดการแจ้งเตือน</button>
+    <button class="wide" onclick="downloadICS()">ดาวน์โหลดไฟล์เตือน (.ics) ใส่ปฏิทินมือถือ</button>
+    <button class="wide hidden" id="installbtn" onclick="installApp()">ติดตั้งเป็นแอป</button>
+    <p class="hint">แจ้งเตือนในแอปจะเด้งตอนเปิดแอปในวันนั้น หากต้องการให้เตือนล่วงหน้าแม้ไม่ได้เปิดแอป ให้ดาวน์โหลดไฟล์ .ics แล้วเปิดด้วยแอปปฏิทินในเครื่อง<br>ติดตั้งบน iPhone: กดปุ่มแชร์ใน Safari แล้วเลือก เพิ่มลงในหน้าจอโฮม</p>
+  </div>
+</div>
+
+<script>
+/* ========== ตัวคำนวณจันทรคติ (ประมาณการ) ========== */
+const SYN = 29.530588861;
+const DEG = Math.PI / 180;
+const ICT_OFFSET = 7 * 3600 * 1000;
+const dayMs = 86400000;
+const JD_AT_DN0 = 2440587.5;          // JD ของ 1970-01-01 00:00 UT
+const SUNRISE_SHIFT = JD_AT_DN0 - 1 / 24; // 06:00 ICT = 23:00 UT ของวันก่อนหน้า
+
+// dn = เลขวันนับจาก 1970-01-01 (ตามเวลาไทย)
+function todayDn() { return Math.floor((Date.now() + ICT_OFFSET) / dayMs); }
+function jd06(dn) { return dn + SUNRISE_SHIFT; }
+
+// เวลาจันทร์ดับ/จันทร์เพ็ญ (Meeus ย่อ) คืนค่าเป็น JD
+function moonPhaseJD(k, full) {
+  const kk = k + (full ? 0.5 : 0);
+  const T = kk / 1236.85;
+  let jde = 2451550.09766 + SYN * kk + 0.00015437 * T * T;
+  const M = (2.5534 + 29.1053567 * kk) * DEG;
+  const Mp = (201.5643 + 385.81693528 * kk) * DEG;
+  const F = (160.7108 + 390.67050284 * kk) * DEG;
+  const E = 1 - 0.002516 * T;
+  if (!full) {
+    jde += -0.4072 * Math.sin(Mp) + 0.17241 * E * Math.sin(M) + 0.01608 * Math.sin(2 * Mp)
+      + 0.01039 * Math.sin(2 * F) + 0.00739 * E * Math.sin(Mp - M)
+      - 0.00514 * E * Math.sin(Mp + M) + 0.00208 * E * E * Math.sin(2 * M);
+  } else {
+    jde += -0.40614 * Math.sin(Mp) + 0.17302 * E * Math.sin(M) + 0.01614 * Math.sin(2 * Mp)
+      + 0.01043 * Math.sin(2 * F) + 0.00734 * E * Math.sin(Mp - M)
+      - 0.00515 * E * Math.sin(Mp + M) + 0.00209 * E * E * Math.sin(2 * M);
+  }
+  return jde;
+}
+
+// ลองจิจูดสุริยะ (องศา)
+function sunLongitude(jd) {
+  const T = (jd - 2451545.0) / 36525;
+  const L0 = 280.46646 + 36000.76983 * T;
+  const M = (357.52911 + 35999.05029 * T) * DEG;
+  const C = 1.914602 * Math.sin(M) + 0.019993 * Math.sin(2 * M);
+  return (((L0 + C) % 360) + 360) % 360;
+}
+
+const nmCache = {};
+function newMoon(k) { return nmCache[k] ?? (nmCache[k] = moonPhaseJD(k, false)); }
+
+// วันแรกของเดือนจันทรคติ k (วันที่ที่ตอนรุ่งเช้าอยู่หลังจันทร์ดับ)
+function monthStartDn(k) { return Math.ceil(newMoon(k) - SUNRISE_SHIFT); }
+
+function lunationOf(dn) {
+  const j = jd06(dn);
+  let k = Math.floor((j - 2451550.09766) / SYN);
+  while (newMoon(k + 1) <= j) k++;
+  while (newMoon(k) > j) k--;
+  return k;
+}
+
+// เดือนที่ k เป็นเดือนยี่ (เพ็ญตรงกับลองจิจูดสุริยะ 216-246°) หรือไม่
+const yiCache = {};
+function isYiPeng(k) {
+  if (yiCache[k] !== undefined) return yiCache[k];
+  const inWin = x => { const l = sunLongitude(moonPhaseJD(x, true)); return l >= 216 && l < 246; };
+  return (yiCache[k] = inWin(k) && !inWin(k + 1));
+}
+
+// ลำดับย้อนจากเดือนยี่ → เลขเดือนล้านนา (อธิกมาสซ้ำเดือน ๑๐)
+const SEQ_NORMAL = [2, 1, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3];
+const SEQ_LEAP = [2, 1, 12, 11, 10, '10*', 9, 8, 7, 6, 5, 4, 3];
+
+const monthCache = {};
+function monthInfo(k) {
+  if (monthCache[k]) return monthCache[k];
+  let next = k;
+  while (!isYiPeng(next)) next++;
+  let prev = next - 1;
+  while (!isYiPeng(prev)) prev--;
+  const leap = next - prev === 13;
+  const v = (leap ? SEQ_LEAP : SEQ_NORMAL)[next - k];
+  const dup = v === '10*';
+  return (monthCache[k] = {
+    k, no: dup ? 10 : v, adhika: dup,
+    start: monthStartDn(k), end: monthStartDn(k + 1)
+  });
+}
+
+// ข้อมูลของวันที่ dn
+function lunarOf(dn) {
+  const k = lunationOf(dn);
+  const m = monthInfo(k);
+  const idx = dn - m.start + 1;            // 1..30
+  const len = m.end - m.start;             // 29 หรือ 30
+  const waxing = idx <= 15;
+  const day = waxing ? idx : idx - 15;
+  const isLast = idx === len;
+  const age = (jd06(dn) + 13 / 24 - newMoon(k)) / (newMoon(k + 1) - newMoon(k)); // ดิถีตอนหัวค่ำ
+  return { idx, len, waxing, day, isLast, month: m.no, adhika: m.adhika, phase: Math.min(Math.max(age, 0), 0.999) };
+}
+
+
+
+/* ========== ข้อมูลล้านนา ========== */
+const MAE = ["กาบ","ดับ","รวาย","เมิง","เปิก","กัด","กด","ร้วง","เต่า","กา"];
+const LUK = ["ไจ้","เป้า","ยี","เหม้า","สี","ไส้","สะง้า","เม็ด","สัน","เร้า","เส็ด","ไก๊"];
+const ZOD = ["ชวด","ฉลู","ขาล","เถาะ","มะโรง","มะเส็ง","มะเมีย","มะแม","วอก","ระกา","จอ","กุน"];
+const PENG = ["เกี๋ยง","ยี่","สาม","สี่","ห้า","หก","เจ็ด","แปด","เก้า","สิบ","สิบเอ็ด","สิบสอง"];
+const TRADS = [
+  {no:1, month:"เดือนเกี๋ยง (เดือน ๑)", title:"ประเพณีตั้งธรรมหลวง", desc:"เทศน์มหาชาติ ฟังธรรมเวสสันดรชาดก เพื่อความเป็นสิริมงคล"},
+  {no:2, month:"เดือนยี่ (เดือน ๒)", title:"ประเพณียี่เป็ง (ลอยกระทง)", desc:"จุดผางประทีป ปล่อยโคมลอย บูชาพระเกศแก้วจุฬามณี"},
+  {no:4, month:"เดือน ๔", title:"ประเพณีตานข้าวใหม่", desc:"นำข้าวเปลือกและข้าวสารใหม่ถวายวัด อุทิศส่วนกุศลให้บรรพบุรุษ"},
+  {no:7, month:"เดือน ๗", title:"ประเพณีป๋าเวณีปี๋ใหม่เมือง", desc:"สงกรานต์ล้านนา วันสังขานต์ล่อง วันเนา วันพญาวัน ดำหัวผู้ใหญ่"},
+  {no:8, month:"เดือน ๘", title:"ประเพณีแปดเป็ง (วิสาขบูชา)", desc:"ไหว้สาป๋าระมีพระบรมธาตุ เดินขึ้นดอยสุเทพ"},
+  {no:9, month:"เดือน ๙", title:"ประเพณีเลี้ยงดง / สืบชะตา", desc:"พิธีเลี้ยงผีอารักษ์เมือง และพิธีสืบชะตาบ้านเมืองให้ร่มเย็น"},
+  {no:12, month:"เดือน ๑๒", title:"ประเพณีตานก๋วยสลาก", desc:"สลากภัตล้านนา ทำบุญอุทิศส่วนกุศลให้ญาติผู้ล่วงลับ"}
+];
+
+/* ========== ตัวช่วย ========== */
+const $ = id => document.getElementById(id);
+const th = n => String(n).replace(/\d/g, x => "๐๑๒๓๔๕๖๗๘๙"[x]);
+const dateOf = dn => new Date(dn * dayMs);
+const keyOf = dn => dateOf(dn).toISOString().slice(0, 10);
+const monthName = no => no === 1 ? "เดือนเกี๋ยง (เดือน ๑)" : no === 2 ? "เดือนยี่ (เดือน ๒)" : "เดือน " + th(no);
+
+function csYear(dn) {            // จ.ศ. เปลี่ยนช่วงสงกรานต์ (ประมาณ ๑๕ เม.ย.)
+  const d = dateOf(dn), y = d.getUTCFullYear();
+  const beforeNewYear = d.getUTCMonth() < 3 || (d.getUTCMonth() === 3 && d.getUTCDate() < 15);
+  const ce = beforeNewYear ? y - 1 : y;
+  return { cs: ce - 638, animal: ((ce - 4) % 12 + 12) % 12 };
+}
+function taiDay(dn) {            // วันไท ๖๐ นับจากเลขวันจูเลียน (กาบไจ้ = ลำดับ ๐)
+  const i = (((dn + 2440588 - 11) % 60) + 60) % 60;
+  return "วัน" + MAE[i % 10] + LUK[i % 12];
+}
+function festivalsOf(dn, L) {
+  const d = dateOf(dn), out = [];
+  if (d.getUTCMonth() === 3) {
+    if (d.getUTCDate() === 13) out.push("วันสังขานต์ล่อง (ปี๋ใหม่เมือง)");
+    if (d.getUTCDate() === 14) out.push("วันเนา (ปี๋ใหม่เมือง)");
+    if (d.getUTCDate() === 15) out.push("วันพญาวัน (เถลิงศก)");
+  }
+  if (L.idx === 15 && !L.adhika) {
+    if (L.month === 2) out.push("ยี่เป็ง ประเพณีลอยโคมและลอยกระทง");
+    else if (L.month === 8) out.push("แปดเป็ง วิสาขบูชา");
+    else out.push(PENG[L.month - 1] + "เป็ง (วันเพ็ญเดือน " + th(L.month) + ")");
+  }
+  return out;
+}
+function moonSvg(p) {
+  const r = 22, c = 24, cs = Math.cos(2 * Math.PI * p), rx = (Math.abs(cs) * r).toFixed(2);
+  const d = p < 0.5
+    ? `M${c} ${c - r}A${r} ${r} 0 0 1 ${c} ${c + r}A${rx} ${r} 0 0 ${cs > 0 ? 0 : 1} ${c} ${c - r}Z`
+    : `M${c} ${c - r}A${r} ${r} 0 0 0 ${c} ${c + r}A${rx} ${r} 0 0 ${cs > 0 ? 1 : 0} ${c} ${c - r}Z`;
+  return `<svg viewBox="0 0 48 48" width="56" height="56" role="img" aria-label="ดวงจันทร์"><circle cx="24" cy="24" r="22" fill="#3a2e29" stroke="#D4AF37" stroke-opacity=".55" stroke-width="1.5"/><path d="${d}" fill="#F3E5AB"/></svg>`;
+}
+function describe(dn) {
+  const L = lunarOf(dn);
+  const major = L.idx === 15 || L.isLast;
+  const holy = major || L.idx === 8 || L.idx === 23;
+  const dayText = L.isLast ? `แรม ${th(L.day)} ค่ำ (วันเดือนดับ)` : `${L.waxing ? "ขึ้น" : "แรม"} ${th(L.day)} ค่ำ`;
+  const illum = Math.min(99, Math.max(1, Math.round((1 - Math.cos(2 * Math.PI * L.phase)) / 2 * 100)));
+  let moon;
+  if (L.isLast) moon = "คืนเดือนดับ (มองไม่เห็นจันทร์)";
+  else if (L.idx === 15) moon = "คืนวันเพ็ญ จันทร์เต็มดวง";
+  else if (L.idx === 8) moon = "จันทร์ครึ่งดวง (ข้างขึ้น)";
+  else if (L.idx === 23) moon = "จันทร์ครึ่งดวง (ข้างแรม)";
+  else moon = (L.waxing ? "ข้างขึ้น" : "ข้างแรม") + " สว่าง " + th(illum) + "%";
+  return { L, major, holy, dayText, shortText: `${L.waxing && !L.isLast ? "ขึ้น" : "แรม"} ${th(L.day)}`, moon,
+           label: monthName(L.month) + (L.adhika ? " (อธิกมาส)" : "") };
+}
+
+/* ========== สถานะ ========== */
+const state = { dn: todayDn(), tab: "daily", vy: 0, vm: 0 };
+let notes = {};
+const NOTE_KEY = "lanna-notes-v1";
+try { notes = JSON.parse(localStorage.getItem(NOTE_KEY) || "{}") || {}; } catch (e) { notes = {}; }
+function persistNotes() { try { localStorage.setItem(NOTE_KEY, JSON.stringify(notes)); return true; } catch (e) { return false; } }
+
+function syncViewMonth() { const d = dateOf(state.dn); state.vy = d.getUTCFullYear(); state.vm = d.getUTCMonth(); }
+
+/* ========== แสดงผล ========== */
+function renderDaily() {
+  const dn = state.dn, t = todayDn(), diff = dn - t, info = describe(dn), L = info.L;
+  const badge = $("badge");
+  badge.textContent = diff === 0 ? "วันนี้" : diff === -1 ? "เมื่อวานนี้" : diff === 1 ? "พรุ่งนี้" : diff > 0 ? `อีก ${diff} วันข้างหน้า` : `${-diff} วันที่แล้ว`;
+  badge.className = "badge " + (diff === 0 ? "today" : "other");
+  $("gdate").textContent = dateOf(dn).toLocaleDateString("th-TH", { timeZone: "UTC", weekday: "long", year: "numeric", month: "long", day: "numeric" });
+  const y = csYear(dn);
+  $("cs").textContent = "จ.ศ. " + th(y.cs);
+  $("ldate").textContent = `${info.dayText} ${info.label}`;
+  $("moon").innerHTML = moonSvg(L.phase);
+  $("moon").className = L.idx === 15 ? "full" : "";
+  $("mtext").textContent = info.moon;
+  $("atext").textContent = info.holy ? "วันศีล (วันพระ) เหมาะแก่การเข้าวัดทำบุญ" : "วันปกติ";
+  $("animal").textContent = `ปี๋${LUK[y.animal]} (${ZOD[y.animal]})`;
+  $("taiday").textContent = taiDay(dn);
+  const fest = festivalsOf(dn, L);
+  $("festival").classList.toggle("hidden", !fest.length);
+  $("festtext").textContent = fest.join(" · ");
+  $("note").value = notes[keyOf(dn)] || "";
+}
+
+function renderMonthly() {
+  const y = state.vy, m = state.vm, today = todayDn();
+  $("mtitle").textContent = new Date(Date.UTC(y, m, 1)).toLocaleDateString("th-TH", { timeZone: "UTC", month: "long", year: "numeric" });
+  const first = new Date(Date.UTC(y, m, 1)).getUTCDay();
+  const days = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  const start = Math.floor(Date.UTC(y, m, 1) / dayMs);
+  const grid = $("cal"); grid.innerHTML = "";
+  for (let i = 0; i < first; i++) grid.appendChild(document.createElement("div"));
+  const seen = [];
+  for (let d = 1; d <= days; d++) {
+    const dn = start + d - 1, info = describe(dn);
+    const tag = monthName(info.L.month) + (info.L.adhika ? " อธิกมาส" : "");
+    if (!seen.includes(tag)) seen.push(tag);
+    const cell = document.createElement("button");
+    cell.className = "cell" + (dn === state.dn ? " sel" : dn === today ? " today" : info.major ? " major" : "");
+    cell.setAttribute("aria-label", `${d} ${$("mtitle").textContent} ${info.dayText}`);
+    const holy = info.major ? '<span class="dot" style="background:var(--gold)"></span>' : info.holy ? '<span class="dot" style="background:#fbbf24"></span>' : "";
+    const note = notes[keyOf(dn)] ? '<span class="dot" style="background:#3b82f6"></span>' : "";
+    cell.innerHTML = `<span class="d">${d}</span><span class="l">${info.shortText}</span><div class="dots">${holy}${note}</div>`;
+    cell.onclick = () => { state.dn = dn; switchTab("daily"); };
+    grid.appendChild(cell);
+  }
+  $("mlunar").textContent = seen.join(" → ");
+}
+
+function renderTraditions() {
+  const cur = lunarOf(state.dn).month;
+  $("tlist").innerHTML = TRADS.map(t => `
+    <div class="trad${t.no === cur ? " now" : ""}">
+      <div class="m">${t.month}${t.no === cur ? " · เดือนที่กำลังดูอยู่" : ""}</div>
+      <div class="t">${t.title}</div>
+      <p>${t.desc}</p>
+    </div>`).join("");
+}
+
+function render() {
+  renderDaily();
+  if (state.tab === "monthly") renderMonthly();
+  if (state.tab === "traditions") renderTraditions();
+}
+
+/* ========== การทำงาน ========== */
+function switchTab(tab) {
+  state.tab = tab;
+  ["daily", "monthly", "traditions"].forEach(t => {
+    $("view-" + t).classList.toggle("hidden", t !== tab);
+    $("nav-" + t).setAttribute("aria-selected", String(t === tab));
+  });
+  if (tab === "monthly") { syncViewMonth(); renderMonthly(); }
+  if (tab === "traditions") renderTraditions();
+  if (tab === "daily") renderDaily();
+  $("body").scrollTop = 0;
+}
+function shift(n) { state.dn += n; renderDaily(); }
+function shiftMonth(n) {
+  let m = state.vm + n, y = state.vy;
+  if (m < 0) { m = 11; y--; } else if (m > 11) { m = 0; y++; }
+  state.vm = m; state.vy = y; renderMonthly();
+}
+function goToday() { state.dn = todayDn(); switchTab("daily"); }
+
+function saveNote() {
+  const text = $("note").value.trim(), k = keyOf(state.dn);
+  if (text) notes[k] = text; else delete notes[k];
+  const ok = persistNotes();
+  toast(!ok ? "บันทึกไว้ชั่วคราว (เบราว์เซอร์ไม่อนุญาตให้จัดเก็บถาวร)" : text ? "บันทึกกิจกรรมเรียบร้อยแล้ว" : "ลบบันทึกของวันนี้แล้ว");
+}
+
+function openDatePicker() {
+  const p = $("picker"); p.value = keyOf(state.dn);
+  if (p.showPicker) { try { p.showPicker(); return; } catch (e) {} }
+  p.click();
+}
+function onPick(e) {
+  if (!e.target.value) return;
+  const [y, m, d] = e.target.value.split("-").map(Number);
+  state.dn = Math.floor(Date.UTC(y, m - 1, d) / dayMs);
+  switchTab("daily");
+}
+
+let toastTimer;
+function toast(msg) {
+  const t = $("toast"); t.textContent = "✓ " + msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+  const ta = document.createElement("textarea"); ta.value = text; ta.style.cssText = "position:fixed;opacity:0";
+  document.body.appendChild(ta); ta.select();
+  let ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+  ta.remove(); return ok;
+}
+function baseUrl() { return location.href.split(/[?#]/)[0]; }
+function currentLink() { const off = state.dn - todayDn(); return off === 0 ? baseUrl() : `${baseUrl()}?offset=${off}`; }
+async function shareLink() {
+  const url = currentLink();
+  if (navigator.share && location.protocol !== "file:") {
+    try { await navigator.share({ title: document.title, url }); return; } catch (e) { if (e.name === "AbortError") return; }
+  }
+  toast(await copyText(url) ? "คัดลอกลิงก์ปฏิทินเรียบร้อยแล้ว" : "คัดลอกไม่สำเร็จ ลองคัดลอกเอง");
+}
+function toggleModal() {
+  const m = $("modal"), open = m.classList.contains("hidden");
+  if (open) {
+    $("embed").value = `<iframe src="${baseUrl()}" width="100%" height="580" style="border:none;border-radius:24px;max-width:420px;display:block;margin:auto" title="ปฏิทินจันทรคติล้านนา"></iframe>`;
+    $("filehint").classList.toggle("hidden", location.protocol !== "file:");
+  }
+  m.classList.toggle("hidden", !open);
+}
+async function copyEmbed() {
+  if (await copyText($("embed").value)) { toast("คัดลอกโค้ดสำหรับฝังบล็อกแล้ว"); toggleModal(); }
+  else toast("คัดลอกไม่สำเร็จ ลองคัดลอกเอง");
+}
+
+
+/* ========== ตั้งค่า ธีม ฟอนต์ แจ้งเตือน ========== */
+const PREF_KEY = "lanna-prefs-v1";
+const prefs = { theme: "auto", font: "classic", notify: false, lastNotified: "" };
+try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
+function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {} }
+const darkMq = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
+function applyPrefs() {
+  const dark = prefs.theme === "dark" || (prefs.theme === "auto" && darkMq && darkMq.matches);
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  document.documentElement.dataset.font = prefs.font;
+  const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = dark ? "#16110f" : "#2C221E";
+  document.querySelectorAll("[data-theme-opt]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeOpt === prefs.theme)));
+  document.querySelectorAll("[data-font-opt]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.fontOpt === prefs.font)));
+  $("notifybtn").textContent = prefs.notify ? "ปิดการแจ้งเตือน" : "เปิดการแจ้งเตือน";
+}
+function setTheme(v) { prefs.theme = v; savePrefs(); applyPrefs(); }
+function setFont(v) { prefs.font = v; savePrefs(); applyPrefs(); }
+if (darkMq && darkMq.addEventListener) darkMq.addEventListener("change", applyPrefs);
+function toggleSettings() { $("settings").classList.toggle("hidden"); }
+
+function reminderOf(dn) {
+  const info = describe(dn), fest = festivalsOf(dn, info.L);
+  if (!info.holy && !fest.length) return null;
+  const title = fest.length ? fest.join(" · ") : info.major ? "วันพระใหญ่" : "วันพระ";
+  return { title, detail: `${info.dayText} ${info.label}` };
+}
+async function toggleNotify() {
+  if (prefs.notify) { prefs.notify = false; savePrefs(); applyPrefs(); toast("ปิดการแจ้งเตือนแล้ว"); return; }
+  if (!("Notification" in window)) { toast("เบราว์เซอร์นี้ไม่รองรับการแจ้งเตือน ลองใช้ไฟล์ .ics แทน"); return; }
+  let perm = Notification.permission;
+  try { if (perm === "default") perm = await Notification.requestPermission(); } catch (e) {}
+  if (perm !== "granted") { toast("ยังไม่ได้รับอนุญาต ลองใช้ไฟล์ .ics แทน"); return; }
+  prefs.notify = true; prefs.lastNotified = ""; savePrefs(); applyPrefs();
+  toast("เปิดการแจ้งเตือนแล้ว"); checkReminders();
+}
+async function checkReminders() {
+  if (!prefs.notify || !("Notification" in window) || Notification.permission !== "granted") return;
+  const t = todayDn(), k = keyOf(t);
+  if (prefs.lastNotified === k) return;
+  const parts = [], a = reminderOf(t), b = reminderOf(t + 1);
+  if (a) parts.push(`วันนี้: ${a.title} (${a.detail})`);
+  if (b) parts.push(`พรุ่งนี้: ${b.title} (${b.detail})`);
+  if (!parts.length) return;
+  prefs.lastNotified = k; savePrefs();
+  const opts = { body: parts.join("\n"), icon: "icon-192.png", tag: "lanna-" + k };
+  try {
+    const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
+    if (reg) reg.showNotification("ล้านนาปฏิทิน", opts); else new Notification("ล้านนาปฏิทิน", opts);
+  } catch (e) {}
+}
+function downloadICS() {
+  const t = todayDn(), ymd = dn => keyOf(dn).replace(/-/g, "");
+  const stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+  const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Lanna Calendar//TH", "CALSCALE:GREGORIAN", "X-WR-CALNAME:ปฏิทินล้านนา (วันพระและวันประเพณี)"];
+  let n = 0;
+  for (let dn = t; dn < t + 366; dn++) {
+    const r = reminderOf(dn); if (!r) continue; n++;
+    L.push("BEGIN:VEVENT", `UID:lanna-${ymd(dn)}@lanna-calendar`, `DTSTAMP:${stamp}`,
+      `DTSTART;VALUE=DATE:${ymd(dn)}`, `DTEND;VALUE=DATE:${ymd(dn + 1)}`,
+      `SUMMARY:${r.title}`, `DESCRIPTION:${r.detail}`,
+      "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:พรุ่งนี้ ${r.title}`, "TRIGGER:-PT6H", "END:VALARM", "END:VEVENT");
+  }
+  L.push("END:VCALENDAR");
+  const url = URL.createObjectURL(new Blob([L.join("\r\n")], { type: "text/calendar;charset=utf-8" }));
+  const a = document.createElement("a"); a.href = url; a.download = "lanna-calendar.ics";
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+  toast(`สร้างไฟล์เตือนแล้ว ${n} วัน (ย้อนไปอีก ๑ ปีข้างหน้า)`.replace(" (ย้อนไปอีก ๑ ปีข้างหน้า)", " ในช่วง ๑ ปีข้างหน้า"));
+}
+
+/* ติดตั้งเป็นแอป (PWA) */
+let installEvt = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; $("installbtn").classList.remove("hidden"); });
+async function installApp() { if (!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch (e) {} installEvt = null; $("installbtn").classList.add("hidden"); }
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(() => {});
+
+document.addEventListener("keydown", e => {
+  if (e.target.matches("textarea,input")) return;
+  if (e.key === "Escape" && !$("settings").classList.contains("hidden")) toggleSettings();
+  else if (e.key === "Escape" && !$("modal").classList.contains("hidden")) toggleModal();
+  else if (state.tab === "daily" && e.key === "ArrowLeft") shift(-1);
+  else if (state.tab === "daily" && e.key === "ArrowRight") shift(1);
+});
+
+window.addEventListener("DOMContentLoaded", () => {
+  try {
+    const q = new URLSearchParams(location.search), off = parseInt(q.get("offset"), 10);
+    if (!isNaN(off)) state.dn = todayDn() + off;
+  } catch (e) {}
+  applyPrefs();
+  render();
+  checkReminders();
+});
+document.addEventListener("visibilitychange", () => { if (!document.hidden) checkReminders(); });
+</script>
+</body>
+</html>
