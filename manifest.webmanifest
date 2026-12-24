@@ -2,7 +2,7 @@
   "name": "ปฏิทินจันทรคติล้านนา",
   "short_name": "ล้านนาปฏิทิน",
   "description": "ดูวันขึ้น-แรม ค่ำ เดือนล้านนา วันพระ และประเพณีสิบสองเป็ง",
-  "start_url": "./lanna-calendar.html",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#2C221E",
